@@ -69,7 +69,7 @@ export default async function GenrePage({
               >
                 {s.label}
                 {active && (
-                  <span className="absolute inset-x-0 -bottom-1.5 h-px bg-terracotta" />
+                  <span className="absolute inset-x-0 -bottom-1.5 h-px bg-dusty-rose" />
                 )}
               </Link>
             );

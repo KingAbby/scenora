@@ -1,15 +1,16 @@
 @import "tailwindcss";
 
+/* Afterglow Cinema palette (SCENORA_Design_Revision_Brief.md §3). */
 @theme {
-  --color-background: #202522;
-  --color-surface: #292f2a;
-  --color-elevated: #343b35;
-  --color-ivory: #eae4d9;
-  --color-muted: #a6a99f;
-  --color-terracotta: #b9785b;
-  --color-sage: #899785;
-  --color-divider: #41483f;
-  --color-ink: #161a17;
+  --color-background: #1e2024;
+  --color-surface: #292c32;
+  --color-elevated: #363a42;
+  --color-ivory: #f0e9df;
+  --color-muted: #aaa9a7;
+  --color-dusty-rose: #c17d72;
+  --color-antique-brass: #b69a72;
+  --color-divider: #454950;
+  --color-ink: #17191d;
 }
 
 @theme inline {
@@ -19,6 +20,7 @@
 
 html {
   color-scheme: dark;
+  scroll-behavior: smooth;
 }
 
 body {
@@ -26,8 +28,31 @@ body {
   color: var(--color-ivory);
 }
 
-/* Focus ring sage 2px (DESIGN.md) untuk semua elemen interaktif. */
+/* Focus ring antique-brass untuk semua elemen interaktif. */
 :focus-visible {
-  outline: 2px solid var(--color-sage);
-  outline-offset: 2px;
+  outline: 2px solid var(--color-antique-brass);
+  outline-offset: 3px;
+}
+
+/* Sembunyikan scrollbar pada rail horizontal, tapi tetap bisa discroll. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hormati preferensi reduced-motion: matikan smooth scroll & autoplay. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

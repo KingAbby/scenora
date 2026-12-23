@@ -1,175 +1,367 @@
-import Image from "next/image";
 import Link from "next/link";
-import MovieGrid from "@/components/MovieGrid";
-import { FEATURED_ID, FEATURED_NOTE } from "@/lib/featured";
+import Image from "next/image";
+import { Suspense } from "react";
+import FeaturedCarousel, {
+  type FeaturedSlide,
+} from "@/components/FeaturedCarousel";
+import HiddenGemFeature from "@/components/HiddenGemFeature";
+import PosterImage from "@/components/PosterImage";
+import PosterRail from "@/components/PosterRail";
+import RecentlyReleasedSection, {
+  RecentlyReleasedFallback,
+} from "@/components/RecentlyReleasedSection";
+import Reveal from "@/components/Reveal";
+import SmoothAnchor from "@/components/SmoothAnchor";
+import { FEATURED_FILMS } from "@/lib/featured";
 import { MOODS } from "@/lib/moods";
+import { backdropUrl, posterUrl } from "@/lib/images";
 import {
-  backdropUrl,
   discoverMovies,
   getGenres,
-  getMovie,
-  getNowPlaying,
+  getMovieOrNull,
   getTrending,
 } from "@/lib/tmdb";
+import type { Movie } from "@/types/movie";
 
 // Hidden Gems (PAGES.md): film bagus tapi kurang dikenal.
 const HIDDEN_GEMS_PARAMS: Record<string, string | number> = {
-  "vote_average.gte": 7,
-  "vote_count.gte": 100,
+  "vote_average.gte": 7.2,
+  "vote_count.gte": 150,
   "vote_count.lte": 1500,
+  without_genres: "99,10402",
   sort_by: "vote_average.desc",
 };
 
+// Judul section yang konsisten.
+function SectionHeader({
+  eyebrow,
+  title,
+}: {
+  eyebrow?: string;
+  title: string;
+}) {
+  return (
+    <div className="mb-8">
+      {eyebrow && (
+        <p className="text-[12px] font-semibold uppercase tracking-[0.25em] text-antique-brass">
+          {eyebrow}
+        </p>
+      )}
+      <h2 className="mt-2 font-serif text-[30px] leading-tight text-ivory md:text-[40px]">
+        {title}
+      </h2>
+    </div>
+  );
+}
+
+async function getMoodCards() {
+  const queries = await Promise.all(
+    MOODS.map(async (mood) => {
+      const { results } = await discoverMovies({
+        ...mood.discover,
+        sort_by: "popularity.desc",
+      });
+      return { mood, results };
+    }),
+  );
+  const usedBackdrops = new Set<string>();
+
+  return queries.map(({ mood, results }) => {
+    const candidates = results.filter((movie) => movie.backdrop_path);
+    const selected =
+      candidates.find(
+        (movie) =>
+          movie.backdrop_path && !usedBackdrops.has(movie.backdrop_path),
+      ) ?? candidates[0];
+    const path = selected?.backdrop_path ?? null;
+    if (path) usedBackdrops.add(path);
+    return { ...mood, backdrop: backdropUrl(path) };
+  });
+}
+
 export default async function Home() {
-  const [featured, trending, hiddenGems, genres, nowPlaying] =
+  const [featuredMovies, trending, hiddenGems, genres, moods] =
     await Promise.all([
-      getMovie(FEATURED_ID),
+      Promise.all(FEATURED_FILMS.map((f) => getMovieOrNull(f.id))),
       getTrending(),
       discoverMovies(HIDDEN_GEMS_PARAMS),
       getGenres(),
-      getNowPlaying(),
+      getMoodCards(),
     ]);
 
-  const featuredBackdrop = backdropUrl(featured.backdrop_path);
-  const featuredYear = featured.release_date
-    ? featured.release_date.slice(0, 4)
-    : null;
+  const featured: FeaturedSlide[] = FEATURED_FILMS.map((f, i) => {
+    const m = featuredMovies[i];
+    if (!m) return null;
+    return {
+      id: f.id,
+      title: m.title,
+      year: m.release_date ? m.release_date.slice(0, 4) : null,
+      overview: m.overview || f.note,
+      backdrop: backdropUrl(m.backdrop_path),
+    };
+  }).filter((s): s is FeaturedSlide => s !== null);
+
+  // Keep the two static rails distinct; release-aware results are filtered at request time.
+  const seen = new Set<number>();
+  const pick = (list: Movie[], n: number) => {
+    const out: Movie[] = [];
+    for (const m of list) {
+      if (seen.has(m.id)) continue;
+      seen.add(m.id);
+      out.push(m);
+      if (out.length >= n) break;
+    }
+    return out;
+  };
+
+  const trendingPicked = pick(trending.results, 10);
+  const gemsPicked = pick(hiddenGems.results, 5);
+  const recentExcludeIds = Array.from(seen);
+
+  const heroTitle = featured[0]?.title ?? "Featured film";
+  const heroYear = featured[0]?.year;
+  const heroBackdrop = featured[0]?.backdrop ?? null;
 
   return (
     <>
-      {/* 1. Hero */}
-      <section className="mx-auto flex max-w-[1200px] flex-col items-center gap-5 px-6 pb-14 pt-24 text-center md:pb-24">
-        <h1 className="font-serif text-[44px] leading-none text-ivory md:text-[72px]">
-          scenora
-        </h1>
-        <p className="font-serif text-2xl text-muted">
-          Stories worth discovering.
-        </p>
-        <Link
-          href="/#moods"
-          className="mt-2 inline-flex items-center gap-2 rounded-full bg-terracotta px-6 py-3 text-sm font-semibold text-ink transition-opacity hover:opacity-90"
-        >
-          Find your mood
-        </Link>
-      </section>
-
-      {/* 2. Featured Film */}
-      <section className="mx-auto max-w-[1200px] px-6 pb-14 md:pb-24">
-        <div className="relative overflow-hidden rounded-[10px]">
-          {featuredBackdrop ? (
-            <Image
-              src={featuredBackdrop}
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover"
-            />
-          ) : (
-            <div className="absolute inset-0 bg-surface" />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-background/25" />
-          <div className="relative flex min-h-[420px] flex-col justify-end p-6 md:min-h-[520px] md:p-10">
-            <p className="flex items-center gap-2 text-[13px] font-medium uppercase tracking-[0.25em] text-terracotta">
-              <span className="h-px w-6 bg-terracotta" aria-hidden />
-              Featured
+      {/* 1. Hero — editorial copy connected to a cinematic still. */}
+      <section
+        aria-labelledby="home-hero-title"
+        className="mx-auto max-w-[1200px] px-6 pt-12 md:pt-16"
+      >
+        <div className="grid items-center gap-8 md:grid-cols-[0.9fr_1.1fr] md:gap-12">
+          <div>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.3em] text-antique-brass">
+              A world of cinema
             </p>
-            <h2 className="mt-4 font-serif text-[30px] leading-tight text-ivory md:text-[40px]">
-              {featured.title}
-            </h2>
-            {featuredYear && (
-              <p className="mt-1 text-[13px] font-medium text-muted">
-                {featuredYear}
-              </p>
-            )}
-            <p className="mt-3 max-w-xl text-base leading-relaxed text-ivory/80">
-              {FEATURED_NOTE}
+            <h1
+              id="home-hero-title"
+              className="mt-4 font-serif text-[clamp(2.75rem,5vw,4rem)] leading-[1.02] text-ivory"
+            >
+              Stories worth discovering.
+            </h1>
+            <p className="mt-5 max-w-md text-base leading-relaxed text-muted">
+              Find films that stay with you, long after the credits roll.
             </p>
-            <div className="mt-6">
-              <Link
-                href={`/movie/${featured.id}`}
-                className="inline-flex items-center gap-2 rounded-full border border-ivory/30 px-6 py-3 text-sm font-semibold text-ivory transition-colors hover:border-ivory"
+            <div className="mt-7">
+              <SmoothAnchor
+                href="#moods"
+                className="inline-flex items-center gap-2 rounded-full bg-dusty-rose px-7 py-3.5 text-sm font-semibold text-ink transition-[opacity,transform] hover:opacity-90 active:scale-[0.98]"
               >
-                Read the story
-                <span aria-hidden>→</span>
-              </Link>
+                Explore films
+                <span aria-hidden>↓</span>
+              </SmoothAnchor>
             </div>
           </div>
+
+          <Link
+            href={`/movie/${featured[0]?.id ?? FEATURED_FILMS[0].id}`}
+            aria-label={`View ${heroTitle} details`}
+            className="group relative block aspect-[16/10] overflow-hidden rounded-[12px] bg-surface shadow-xl shadow-ink/30"
+          >
+            <PosterImage
+              src={heroBackdrop}
+              alt=""
+              title={heroTitle}
+              sizes="(min-width: 1280px) 620px, (min-width: 768px) 55vw, 100vw"
+              priority
+              imgClassName="transition-transform duration-700 group-hover:scale-[1.035]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/15 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 md:p-7">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-antique-brass">
+                  A film to begin with
+                </p>
+                <p className="mt-2 font-serif text-2xl leading-tight text-ivory md:text-3xl">
+                  {heroTitle}
+                </p>
+                {heroYear && (
+                  <p className="mt-1 text-[13px] font-medium text-muted">
+                    {heroYear}
+                  </p>
+                )}
+              </div>
+              <span
+                aria-hidden
+                className="mb-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ivory/35 text-ivory transition-colors group-hover:border-ivory"
+              >
+                ↗
+              </span>
+            </div>
+          </Link>
         </div>
       </section>
 
-      {/* 3. Discover by Mood */}
-      <section
-        id="moods"
-        className="mx-auto max-w-[1200px] scroll-mt-24 px-6 pb-14 md:pb-24"
-      >
-        <h2 className="mb-6 font-serif text-[30px] text-ivory md:text-[40px]">
-          Discover by mood
-        </h2>
-        <ul className="flex flex-col divide-y divide-divider border-y border-divider">
-          {MOODS.map((mood) => (
-            <li key={mood.slug}>
+      {/* 2. Featured carousel */}
+      <section className="mx-auto max-w-[1200px] px-6 pt-12 md:pt-20">
+        <SectionHeader eyebrow="Curated picks" title="Featured films" />
+        <FeaturedCarousel slides={featured.slice(1)} />
+      </section>
+
+      {/* 3. Discover by mood */}
+      <Reveal>
+        <section
+          id="moods"
+          className="mx-auto max-w-[1200px] scroll-mt-24 px-6 py-14 md:py-24"
+        >
+          <SectionHeader eyebrow="Moods" title="Find your evening" />
+          <div className="grid gap-4 sm:grid-cols-2">
+            {moods.map((mood, i) => (
               <Link
+                key={mood.slug}
                 href={`/mood/${mood.slug}`}
-                className="group flex items-center justify-between gap-4 py-5"
+                className={`group relative block overflow-hidden rounded-[10px] bg-surface ${
+                  i === moods.length - 1 ? "sm:col-span-2" : ""
+                }`}
               >
-                <span className="font-serif text-2xl text-ivory md:text-3xl">
-                  {mood.sentence}
-                </span>
-                <span
-                  className="text-muted transition-transform motion-safe:group-hover:translate-x-1"
-                  aria-hidden
+                <div
+                  className={`relative ${
+                    i === moods.length - 1
+                      ? "aspect-[16/10] sm:aspect-[3/1]"
+                      : "aspect-[16/10] sm:aspect-[16/9]"
+                  }`}
                 >
-                  →
-                </span>
+                  {mood.backdrop ? (
+                    <Image
+                      src={mood.backdrop}
+                      alt=""
+                      fill
+                      sizes={
+                        i === moods.length - 1
+                          ? "(min-width: 1200px) 1200px, 100vw"
+                          : "(min-width: 640px) 50vw, 100vw"
+                      }
+                      className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                    />
+                  ) : (
+                    <div className="absolute inset-0 bg-surface" />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/25 to-transparent" />
+                </div>
+                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-5">
+                  <span className="min-w-0">
+                    <span className="block font-serif text-2xl text-ivory">
+                      {mood.sentence}
+                    </span>
+                    <span className="mt-1 block line-clamp-2 text-sm leading-relaxed text-ivory/75">
+                      {mood.description}
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden
+                    className="text-ivory/70 transition-transform duration-300 group-hover:translate-x-1"
+                  >
+                    →
+                  </span>
+                </div>
               </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+            ))}
+          </div>
+        </section>
+      </Reveal>
 
-      {/* 4. Trending & Popular */}
-      <section className="mx-auto max-w-[1200px] px-6 pb-14 md:pb-24">
-        <h2 className="mb-6 font-serif text-[30px] text-ivory md:text-[40px]">
-          Trending &amp; popular
-        </h2>
-        <MovieGrid movies={trending.results.slice(0, 10)} />
-      </section>
+      {/* 4. Trending & popular */}
+      <Reveal>
+        <section className="mx-auto max-w-[1200px] px-6 pb-14 md:pb-24">
+          <SectionHeader eyebrow="This week" title="Trending & popular" />
+          <PosterRail movies={trendingPicked} />
+        </section>
+      </Reveal>
 
-      {/* 5. Hidden Gems */}
-      <section className="mx-auto max-w-[1200px] px-6 pb-14 md:pb-24">
-        <h2 className="mb-6 font-serif text-[30px] text-ivory md:text-[40px]">
-          Hidden gems
-        </h2>
-        <MovieGrid movies={hiddenGems.results.slice(0, 5)} />
-      </section>
+      {/* 5. Hidden gems: rating/vote-count shortlist, not a manual curation claim. */}
+      <Reveal>
+        <section className="mx-auto max-w-[1200px] px-6 pb-14 md:pb-24">
+          <SectionHeader eyebrow="TMDB shortlist" title="Hidden gems" />
+          <p className="-mt-4 mb-8 max-w-2xl text-base leading-relaxed text-muted">
+            Films rated 7.2+ with 150–1,500 TMDB votes, excluding documentaries
+            and music titles. A data-led trailhead, not a handpicked verdict.
+          </p>
+          {gemsPicked.length > 0 ? (
+            <div className="grid gap-6 lg:grid-cols-2">
+              <HiddenGemFeature movie={gemsPicked[0]} />
+              {gemsPicked.length > 1 && (
+                <ul className="grid gap-2.5">
+                  {gemsPicked.slice(1).map((movie) => {
+                    const poster = posterUrl(movie.poster_path);
+                    const year = movie.release_date
+                      ? movie.release_date.slice(0, 4)
+                      : null;
+                    return (
+                      <li key={movie.id}>
+                        <Link
+                          href={`/movie/${movie.id}`}
+                          className="group flex h-full min-h-24 items-center gap-4 rounded-[10px] border border-divider/70 p-2 transition-colors hover:border-ivory/50 hover:bg-surface"
+                        >
+                          <div className="relative aspect-[2/3] w-14 shrink-0 overflow-hidden rounded-[6px] bg-surface">
+                            <PosterImage
+                              src={poster}
+                              alt={`${movie.title} poster`}
+                              title={movie.title}
+                              sizes="56px"
+                              imgClassName="transition-transform duration-300 group-hover:scale-[1.04]"
+                            />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <h3 className="line-clamp-2 text-sm font-semibold text-ivory">
+                              {movie.title}
+                            </h3>
+                            <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[12px] font-medium text-muted">
+                              {year && <span>{year}</span>}
+                              {movie.vote_average > 0 && (
+                                <span className="text-antique-brass">
+                                  ★ {movie.vote_average.toFixed(1)}
+                                </span>
+                              )}
+                              <span>{movie.vote_count.toLocaleString("en-US")} votes</span>
+                            </p>
+                          </div>
+                          <span
+                            aria-hidden
+                            className="shrink-0 text-muted transition-transform group-hover:translate-x-1 group-hover:text-ivory"
+                          >
+                            →
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          ) : (
+            <p className="text-base text-muted">
+              No films match this selection right now.
+            </p>
+          )}
+        </section>
+      </Reveal>
 
-      {/* 6. Explore by Genre */}
-      <section className="mx-auto max-w-[1200px] px-6 pb-14 md:pb-24">
-        <h2 className="mb-6 font-serif text-[30px] text-ivory md:text-[40px]">
-          Explore by genre
-        </h2>
-        <ul className="flex flex-wrap gap-x-3 gap-y-2">
-          {genres.map((genre) => (
-            <li key={genre.id}>
-              <Link
-                href={`/genres/${genre.id}`}
-                className="text-base text-muted transition-colors hover:text-ivory"
-              >
-                {genre.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {/* 6. Explore by genre */}
+      <Reveal>
+        <section className="mx-auto max-w-[1200px] px-6 pb-14 md:pb-24">
+          <SectionHeader eyebrow="Browse" title="Explore by genre" />
+          <ul aria-label="Browse films by genre" className="flex flex-wrap gap-2.5">
+            {genres.map((genre) => (
+              <li key={genre.id}>
+                <Link
+                  href={`/genres/${genre.id}`}
+                  className="inline-block min-h-10 rounded-full border border-divider px-4 py-2.5 text-sm font-medium text-ivory transition-colors hover:border-ivory hover:bg-surface"
+                >
+                  {genre.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </Reveal>
 
-      {/* 7. Recently Released */}
-      <section className="mx-auto max-w-[1200px] px-6 pb-24">
-        <h2 className="mb-6 font-serif text-[30px] text-ivory md:text-[40px]">
-          Recently released
-        </h2>
-        <MovieGrid movies={nowPlaying.results.slice(0, 10)} />
-      </section>
+      {/* 7. Recently released */}
+      <Reveal>
+        <Suspense fallback={<RecentlyReleasedFallback />}>
+          <RecentlyReleasedSection excludeIds={recentExcludeIds} />
+        </Suspense>
+      </Reveal>
     </>
   );
 }

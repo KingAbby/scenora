@@ -5,9 +5,9 @@ import { NAV_LINKS } from "@/lib/nav";
 // dan tanpa menu mobile interaktif. Diganti <Header /> setelah hydration.
 export default function HeaderFallback() {
   return (
-    <header className="sticky top-0 z-50 border-b border-divider bg-background">
+    <header className="sticky top-0 z-50 border-b border-divider bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-6">
-        <Link href="/" className="font-serif text-2xl text-ivory">
+        <Link href="/" className="font-serif text-2xl tracking-tight text-ivory">
           scenora
         </Link>
 

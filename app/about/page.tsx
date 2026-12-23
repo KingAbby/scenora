@@ -50,7 +50,7 @@ export default function AboutPage() {
               href="https://www.justwatch.com/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-ivory underline decoration-sage underline-offset-4 transition-colors hover:text-muted"
+              className="text-ivory underline decoration-antique-brass underline-offset-4 transition-colors hover:text-muted"
             >
               JustWatch
             </a>

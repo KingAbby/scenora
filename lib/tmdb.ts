@@ -3,7 +3,6 @@ import { cacheLife } from "next/cache";
 import type { Genre, Movie, MovieDetail, Paged } from "@/types/movie";
 
 const BASE_URL = "https://api.themoviedb.org/3";
-const IMAGE_BASE_URL = "https://image.tmdb.org/t/p";
 const TOKEN = process.env.TMDB_READ_TOKEN;
 
 // Region JustWatch untuk "where to watch" (Indonesia).
@@ -78,11 +77,15 @@ export async function getPopular(): Promise<Paged<Movie>> {
   return tmdbFetch<Paged<Movie>>("/movie/popular");
 }
 
-// Recently released: film sedang tayang di bioskop region ID.
-export async function getNowPlaying(): Promise<Paged<Movie>> {
+// Currently in cinemas: region ID, 1 hour cache. Upstream may include future
+// release dates, so recent-release sections filter against Jakarta-local today.
+export async function getNowPlaying(page = 1): Promise<Paged<Movie>> {
   "use cache";
   cacheLife("hours");
-  return tmdbFetch<Paged<Movie>>("/movie/now_playing", { region: WATCH_REGION });
+  return tmdbFetch<Paged<Movie>>("/movie/now_playing", {
+    region: WATCH_REGION,
+    page,
+  });
 }
 
 // Daftar genre: revalidate 7 hari (jarang berubah).
@@ -138,36 +141,4 @@ export async function getMovie(id: number | string): Promise<MovieDetail> {
   const movie = await getMovieOrNull(id);
   if (!movie) throw new TmdbError(404, `Movie not found: ${id}`);
   return movie;
-}
-
-// --- Helper URL gambar -----------------------------------------------------
-
-// Mengembalikan null bila tidak ada path, supaya komponen bisa skip <Image>.
-export function posterUrl(
-  path: string | null,
-  size: "w342" | "w500" = "w500",
-): string | null {
-  return path ? `${IMAGE_BASE_URL}/${size}${path}` : null;
-}
-
-export function backdropUrl(
-  path: string | null,
-  size: "w780" | "w1280" = "w1280",
-): string | null {
-  return path ? `${IMAGE_BASE_URL}/${size}${path}` : null;
-}
-
-export function profileUrl(
-  path: string | null,
-  size: "w185" = "w185",
-): string | null {
-  return path ? `${IMAGE_BASE_URL}/${size}${path}` : null;
-}
-
-// Logo provider streaming (JustWatch).
-export function logoUrl(
-  path: string | null,
-  size: "w45" | "w92" | "w154" | "w185" = "w92",
-): string | null {
-  return path ? `${IMAGE_BASE_URL}/${size}${path}` : null;
 }

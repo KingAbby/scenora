@@ -47,11 +47,11 @@ export default async function SearchPage({
           defaultValue={q}
           placeholder="Search for a film…"
           autoComplete="off"
-          className="w-full rounded-[10px] border border-sage bg-elevated px-4 py-3 text-base text-ivory placeholder:text-muted"
+          className="w-full rounded-[10px] border border-antique-brass bg-elevated px-4 py-3 text-base text-ivory placeholder:text-muted"
         />
         <button
           type="submit"
-          className="shrink-0 rounded-full bg-terracotta px-6 py-3 text-sm font-semibold text-ink transition-opacity hover:opacity-90"
+          className="shrink-0 rounded-full bg-dusty-rose px-6 py-3 text-sm font-semibold text-ink transition-opacity hover:opacity-90"
         >
           Search
         </button>

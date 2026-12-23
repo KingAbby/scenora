@@ -2,14 +2,15 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import MovieGrid from "@/components/MovieGrid";
+import PosterImage from "@/components/PosterImage";
 import TrailerButton from "@/components/TrailerButton";
 import {
   backdropUrl,
-  getMovieOrNull,
   logoUrl,
   posterUrl,
   profileUrl,
-} from "@/lib/tmdb";
+} from "@/lib/images";
+import { getMovieOrNull } from "@/lib/tmdb";
 import type { Video, WatchProvider } from "@/types/movie";
 
 // Halaman detail sepenuhnya dinamis (semua data bergantung pada id dari URL),
@@ -149,22 +150,14 @@ export default async function MoviePage({
       <div className="mx-auto max-w-[1200px] px-6 py-10 md:py-16">
         <div className="flex flex-col gap-10 md:flex-row md:gap-12">
           <div className="w-48 shrink-0 self-start md:w-64">
-            {poster ? (
-              <Image
+            <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[6px] bg-surface">
+              <PosterImage
                 src={poster}
                 alt={`${movie.title} poster`}
-                width={500}
-                height={750}
+                title={movie.title}
                 sizes="(min-width: 768px) 256px, 192px"
-                className="aspect-[2/3] w-full rounded-[6px] object-cover"
               />
-            ) : (
-              <div className="flex aspect-[2/3] w-full items-center justify-center rounded-[6px] bg-surface p-4 text-center">
-                <span className="text-sm font-medium text-muted">
-                  {movie.title}
-                </span>
-              </div>
-            )}
+            </div>
           </div>
 
           <div className="min-w-0 flex-1">

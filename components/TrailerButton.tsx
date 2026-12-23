@@ -27,7 +27,7 @@ export default function TrailerButton({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="rounded-full bg-terracotta px-6 py-3 text-sm font-semibold text-ink transition-opacity hover:opacity-90"
+          className="rounded-full bg-dusty-rose px-6 py-3 text-sm font-semibold text-ink transition-opacity hover:opacity-90"
         >
           Watch trailer
         </button>
