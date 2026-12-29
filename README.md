@@ -1,36 +1,82 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SCENORA
 
-## Getting Started
+SCENORA adalah aplikasi discovery film dengan pendekatan editorial: cari film lewat mood, genre, pilihan kurasi, dan film yang sedang ramai. SCENORA membantu menemukan film; aplikasi ini bukan layanan streaming.
 
-First, run the development server:
+## Fitur
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Beranda dengan hero, lima pilihan film kurasi, mood cards, trending, Hidden Gems, genre, dan Recently Released.
+- Pencarian film dengan pagination.
+- Halaman mood dan genre dengan hasil discovery TMDB.
+- Halaman detail dengan sinopsis, rating, pemeran, sutradara, trailer YouTube, film serupa, dan tempat menonton di Indonesia bila tersedia.
+- Poster dan backdrop memakai fallback SCENORA jika gambar tidak tersedia atau gagal dimuat.
+- Recently Released memakai region Indonesia dan tanggal lokal Asia/Jakarta; hasilnya dibatasi ke 120 hari terakhir.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Teknologi
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Next.js 16.5.3 App Router, React 19, TypeScript 5
+- Tailwind CSS 4 dan Turbopack
+- TMDB API untuk data film dan gambar
+- JustWatch melalui data watch-provider TMDB
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Tidak ada database atau backend terpisah yang perlu dipasang.
 
-## Learn More
+## Menjalankan secara lokal
 
-To learn more about Next.js, take a look at the following resources:
+Prasyarat: Node.js 20.9 atau lebih baru dan npm.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Clone repository, lalu pasang dependency:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   ```bash
+   npm ci
+   ```
 
-## Deploy on Vercel
+2. Buat `.env.local` di root project dan isi dengan TMDB API Read Access Token v4:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   ```dotenv
+   TMDB_READ_TOKEN=your_tmdb_read_access_token
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   Token dibaca di server. Jangan beri prefix `NEXT_PUBLIC_` dan jangan commit `.env.local`.
+
+3. Jalankan aplikasi:
+
+   ```bash
+   npm run dev
+   ```
+
+4. Buka `http://localhost:3000`.
+
+## Perintah
+
+| Perintah | Kegunaan |
+|---|---|
+| `npm run dev` | Development server dengan hot reload |
+| `npm run lint` | Menjalankan ESLint |
+| `npx tsc --noEmit` | Pemeriksaan TypeScript |
+| `npm run build` | Membuat production build |
+| `npm run start` | Menjalankan production build lokal; jalankan setelah `npm run build` |
+
+Belum ada automated test script di `package.json`.
+
+## Halaman
+
+| Route | Isi |
+|---|---|
+| `/` | Beranda dan koleksi discovery |
+| `/mood/[slug]` | Film berdasarkan mood: `melancholic`, `mystery`, `quiet-evening`, `stays-with-you`, `outside-mainstream` |
+| `/genres` | Daftar genre |
+| `/genres/[id]` | Hasil genre, dapat diurutkan berdasarkan popularitas, rating, atau tanggal rilis |
+| `/search?q=judul&page=1` | Pencarian dan pagination |
+| `/now-playing?page=1` | Film yang terdaftar sedang tayang di Indonesia dan dirilis dalam 120 hari terakhir |
+| `/movie/[id]` | Detail film dan informasi ketersediaan menonton |
+| `/about` | Tentang SCENORA dan atribusi data |
+
+Featured films dipilih manual di `lib/featured.ts`. Hidden Gems adalah shortlist berbasis rating dan jumlah vote TMDB, bukan klaim kurasi manual.
+
+## Deploy ke Vercel
+
+Hubungkan repository GitHub ke Vercel. Vercel akan mendeteksi Next.js, menjalankan production build saat deploy, lalu membuat deployment untuk branch yang terhubung. Tambahkan `TMDB_READ_TOKEN` di Environment Variables project Vercel untuk environment Production dan Preview; simpan nilainya sebagai secret di Vercel, bukan di repository. Database tidak diperlukan.
+
+## Atribusi
+
+SCENORA menggunakan TMDB API dan tidak didukung atau disertifikasi oleh TMDB. Data tempat menonton disediakan oleh JustWatch. Atribusi lengkap ditampilkan di halaman `/about`.
