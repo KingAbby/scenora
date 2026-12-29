@@ -4,6 +4,7 @@ import { Manrope, Instrument_Serif } from "next/font/google";
 import Header from "@/components/Header";
 import HeaderFallback from "@/components/HeaderFallback";
 import Footer from "@/components/Footer";
+import ScrollTopFix from "@/components/ScrollTopFix";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Suspense>
         <main className="flex-1">{children}</main>
         <Footer />
+        <ScrollTopFix />
       </body>
     </html>
   );

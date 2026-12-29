@@ -1,15 +1,12 @@
 import Link from "next/link";
-import Image from "next/image";
-import { Suspense } from "react";
+import ResilientImage from "@/components/ResilientImage";
 import FeaturedCarousel, {
   type FeaturedSlide,
 } from "@/components/FeaturedCarousel";
 import HiddenGemFeature from "@/components/HiddenGemFeature";
 import PosterImage from "@/components/PosterImage";
 import PosterRail from "@/components/PosterRail";
-import RecentlyReleasedSection, {
-  RecentlyReleasedFallback,
-} from "@/components/RecentlyReleasedSection";
+import RecentlyReleasedSection from "@/components/RecentlyReleasedSection";
 import Reveal from "@/components/Reveal";
 import SmoothAnchor from "@/components/SmoothAnchor";
 import { FEATURED_FILMS } from "@/lib/featured";
@@ -23,7 +20,6 @@ import {
 } from "@/lib/tmdb";
 import type { Movie } from "@/types/movie";
 
-// Hidden Gems (PAGES.md): film bagus tapi kurang dikenal.
 const HIDDEN_GEMS_PARAMS: Record<string, string | number> = {
   "vote_average.gte": 7.2,
   "vote_count.gte": 150,
@@ -32,7 +28,6 @@ const HIDDEN_GEMS_PARAMS: Record<string, string | number> = {
   sort_by: "vote_average.desc",
 };
 
-// Judul section yang konsisten.
 function SectionHeader({
   eyebrow,
   title,
@@ -79,6 +74,11 @@ async function getMoodCards() {
   });
 }
 
+// Recently Released reads Jakarta-local "today" at request time, so the route
+// blocks render instead of streaming (which trips the Next 16.5.3 hydration bug
+// for client PosterRail inside a streamed async server component).
+export const instant = false;
+
 export default async function Home() {
   const [featuredMovies, trending, hiddenGems, genres, moods] =
     await Promise.all([
@@ -124,10 +124,9 @@ export default async function Home() {
 
   return (
     <>
-      {/* 1. Hero — editorial copy connected to a cinematic still. */}
       <section
         aria-labelledby="home-hero-title"
-        className="mx-auto max-w-[1200px] px-6 pt-12 md:pt-16"
+        className="mx-auto max-w-[1200px] px-6 pt-8"
       >
         <div className="grid items-center gap-8 md:grid-cols-[0.9fr_1.1fr] md:gap-12">
           <div>
@@ -193,17 +192,15 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 2. Featured carousel */}
       <section className="mx-auto max-w-[1200px] px-6 pt-12 md:pt-20">
         <SectionHeader eyebrow="Curated picks" title="Featured films" />
         <FeaturedCarousel slides={featured.slice(1)} />
       </section>
 
-      {/* 3. Discover by mood */}
       <Reveal>
         <section
           id="moods"
-          className="mx-auto max-w-[1200px] scroll-mt-24 px-6 py-14 md:py-24"
+          className="mx-auto max-w-[1200px] scroll-mt-8 px-6 py-14 md:py-24"
         >
           <SectionHeader eyebrow="Moods" title="Find your evening" />
           <div className="grid gap-4 sm:grid-cols-2">
@@ -223,7 +220,7 @@ export default async function Home() {
                   }`}
                 >
                   {mood.backdrop ? (
-                    <Image
+                    <ResilientImage
                       src={mood.backdrop}
                       alt=""
                       fill
@@ -233,6 +230,7 @@ export default async function Home() {
                           : "(min-width: 640px) 50vw, 100vw"
                       }
                       className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                      fallback={<div className="absolute inset-0 bg-surface" />}
                     />
                   ) : (
                     <div className="absolute inset-0 bg-surface" />
@@ -261,7 +259,6 @@ export default async function Home() {
         </section>
       </Reveal>
 
-      {/* 4. Trending & popular */}
       <Reveal>
         <section className="mx-auto max-w-[1200px] px-6 pb-14 md:pb-24">
           <SectionHeader eyebrow="This week" title="Trending & popular" />
@@ -269,7 +266,7 @@ export default async function Home() {
         </section>
       </Reveal>
 
-      {/* 5. Hidden gems: rating/vote-count shortlist, not a manual curation claim. */}
+      {/* Rating/vote-count shortlist, not a hand-picked list. */}
       <Reveal>
         <section className="mx-auto max-w-[1200px] px-6 pb-14 md:pb-24">
           <SectionHeader eyebrow="TMDB shortlist" title="Hidden gems" />
@@ -337,7 +334,6 @@ export default async function Home() {
         </section>
       </Reveal>
 
-      {/* 6. Explore by genre */}
       <Reveal>
         <section className="mx-auto max-w-[1200px] px-6 pb-14 md:pb-24">
           <SectionHeader eyebrow="Browse" title="Explore by genre" />
@@ -356,11 +352,8 @@ export default async function Home() {
         </section>
       </Reveal>
 
-      {/* 7. Recently released */}
       <Reveal>
-        <Suspense fallback={<RecentlyReleasedFallback />}>
-          <RecentlyReleasedSection excludeIds={recentExcludeIds} />
-        </Suspense>
+        <RecentlyReleasedSection excludeIds={recentExcludeIds} />
       </Reveal>
     </>
   );

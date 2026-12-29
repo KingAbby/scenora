@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import ResilientImage from "@/components/ResilientImage";
 import Link from "next/link";
 import {
   useCallback,
@@ -145,13 +145,14 @@ export default function FeaturedCarousel({
             }`}
           >
             {slide.backdrop ? (
-              <Image
+              <ResilientImage
                 src={slide.backdrop}
                 alt=""
                 fill
                 priority={i === 0}
                 sizes="100vw"
                 className="object-cover"
+                fallback={<div className="absolute inset-0 bg-surface" />}
               />
             ) : (
               <div className="h-full w-full bg-surface" />
@@ -187,25 +188,57 @@ export default function FeaturedCarousel({
             </div>
           </div>
         ))}
-      </div>
 
-      <div className="absolute right-4 top-4 z-10 flex gap-2">
-        <button
-          type="button"
-          onClick={() => go(activeIndex - 1)}
-          aria-label="Previous featured film"
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-ink/70 text-lg text-ivory backdrop-blur transition-colors hover:bg-ink/90 active:scale-95"
-        >
-          ←
-        </button>
-        <button
-          type="button"
-          onClick={() => go(activeIndex + 1)}
-          aria-label="Next featured film"
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-ink/70 text-lg text-ivory backdrop-blur transition-colors hover:bg-ink/90 active:scale-95"
-        >
-          →
-        </button>
+        {activeIndex > 0 && (
+          <>
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-background/50 to-transparent" />
+            <button
+              type="button"
+              onClick={() => go(activeIndex - 1)}
+              aria-label="Previous featured film"
+              className="absolute left-1.5 top-1/2 z-10 -translate-y-1/2 p-2 text-ivory/75 transition-colors hover:text-ivory active:scale-95"
+            >
+              <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
+          </>
+        )}
+        {activeIndex < count - 1 && (
+          <>
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-background/50 to-transparent" />
+            <button
+              type="button"
+              onClick={() => go(activeIndex + 1)}
+              aria-label="Next featured film"
+              className="absolute right-1.5 top-1/2 z-10 -translate-y-1/2 p-2 text-ivory/75 transition-colors hover:text-ivory active:scale-95"
+            >
+              <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+            </button>
+          </>
+        )}
       </div>
 
       <div className="mt-4 flex items-center justify-center gap-2">
@@ -216,10 +249,14 @@ export default function FeaturedCarousel({
             onClick={() => go(i)}
             aria-label={`Go to slide ${i + 1}`}
             aria-current={i === activeIndex ? "true" : undefined}
-            className={`h-1.5 rounded-full transition-all duration-300 ${
-              i === activeIndex ? "w-6 bg-ivory" : "w-1.5 bg-divider hover:bg-muted"
-            }`}
-          />
+            className="flex h-11 w-11 items-center justify-center rounded-full"
+          >
+            <span
+              className={`block h-1.5 rounded-full transition-all duration-300 ${
+                i === activeIndex ? "w-6 bg-ivory" : "w-1.5 bg-divider hover:bg-muted"
+              }`}
+            />
+          </button>
         ))}
       </div>
     </div>

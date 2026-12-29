@@ -25,8 +25,8 @@ export default async function MoodPage({
   const { results } = await discoverMovies(mood.discover);
 
   return (
-    <>
-      <section className="mx-auto max-w-[1200px] px-6 pt-16 md:pt-24">
+    <div className="flex flex-col gap-8 mx-auto max-w-[1200px] px-6 py-8">
+      <section>
         <h1 className="font-serif text-[30px] leading-tight text-ivory md:text-[40px]">
           {mood.sentence}
         </h1>
@@ -35,7 +35,7 @@ export default async function MoodPage({
         </p>
       </section>
 
-      <section className="mx-auto max-w-[1200px] px-6 py-14 md:py-24">
+      <section>
         {results.length > 0 ? (
           <MovieGrid movies={results} />
         ) : (
@@ -44,6 +44,6 @@ export default async function MoodPage({
           </p>
         )}
       </section>
-    </>
+    </div>
   );
 }

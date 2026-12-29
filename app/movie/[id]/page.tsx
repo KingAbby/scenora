@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ResilientImage from "@/components/ResilientImage";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import MovieGrid from "@/components/MovieGrid";
@@ -54,12 +54,13 @@ function ProviderGroup({
             className="flex items-center gap-2 rounded-[10px] bg-surface px-3 py-1.5"
           >
             {logoUrl(p.logo_path) && (
-              <Image
+              <ResilientImage
                 src={logoUrl(p.logo_path)!}
                 alt={p.provider_name}
                 width={24}
                 height={24}
                 className="h-5 w-5 rounded-[4px] object-contain"
+                fallback={null}
               />
             )}
             <span className="text-sm text-ivory">{p.provider_name}</span>
@@ -97,17 +98,17 @@ export default async function MoviePage({
 
   return (
     <>
-      {/* Hero: backdrop + judul + metadata */}
       <section className="relative">
         <div className="relative h-[48vh] min-h-[380px] w-full overflow-hidden">
           {backdrop ? (
-            <Image
+            <ResilientImage
               src={backdrop}
               alt=""
               fill
               priority
               sizes="100vw"
               className="object-cover"
+              fallback={<div className="absolute inset-0 bg-surface" />}
             />
           ) : (
             <div className="h-full w-full bg-surface" />
@@ -146,8 +147,7 @@ export default async function MoviePage({
         </div>
       </section>
 
-      {/* Konten: poster + info */}
-      <div className="mx-auto max-w-[1200px] px-6 py-10 md:py-16">
+      <div className="mx-auto max-w-[1200px] px-6 py-8">
         <div className="flex flex-col gap-10 md:flex-row md:gap-12">
           <div className="w-48 shrink-0 self-start md:w-64">
             <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[6px] bg-surface">
@@ -203,12 +203,17 @@ export default async function MoviePage({
                         className="flex flex-col items-center gap-2 text-center"
                       >
                         {photo ? (
-                          <Image
+                          <ResilientImage
                             src={photo}
                             alt={person.name}
                             width={185}
                             height={185}
                             className="h-16 w-16 rounded-full object-cover"
+                            fallback={(
+                              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-surface text-xl font-semibold text-muted">
+                                {person.name.charAt(0)}
+                              </div>
+                            )}
                           />
                         ) : (
                           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-surface text-xl font-semibold text-muted">
@@ -251,9 +256,8 @@ export default async function MoviePage({
         </div>
       </div>
 
-      {/* Film serupa */}
       {movie.similar?.results?.length > 0 && (
-        <section className="mx-auto max-w-[1200px] px-6 pb-24">
+        <section className="mx-auto max-w-[1200px] px-6 pb-8">
           <h2 className="mb-6 font-serif text-3xl text-ivory md:text-4xl">
             More like this
           </h2>

@@ -19,9 +19,7 @@ function usePrefersReducedMotion() {
   );
 }
 
-// Fade-in saat section masuk viewport. Sekali per section (bukan per poster).
-// Di reduced-motion langsung tampil. Ada safety-net: bila IntersectionObserver
-// tidak tersedia/gagal, konten yang sudah di viewport tetap dimunculkan.
+// Reveal once on entry and respect reduced motion.
 export default function Reveal({
   children,
   className,
@@ -37,28 +35,31 @@ export default function Reveal({
     const el = ref.current;
     if (!el || reducedMotion) return;
 
-    let observer: IntersectionObserver | undefined;
-    if (typeof IntersectionObserver !== "undefined") {
-      observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) {
-            setVisible(true);
-            observer?.disconnect();
-          }
-        },
-        { threshold: 0.1, rootMargin: "0px 0px -48px 0px" },
-      );
-      observer.observe(el);
+    // Without IntersectionObserver, do not leave content hidden.
+    if (typeof IntersectionObserver === "undefined") {
+      const raf = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(raf);
     }
 
-    // Safety-net: jangan biarkan konten tersembunyi selamanya.
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1, rootMargin: "0px 0px -48px 0px" },
+    );
+    observer.observe(el);
+
+    // Prevent a missed observer notification from hiding visible content.
     const safety = window.setTimeout(() => {
       const r = el.getBoundingClientRect();
       if (r.top < window.innerHeight && r.bottom > 0) setVisible(true);
     }, 1500);
 
     return () => {
-      observer?.disconnect();
+      observer.disconnect();
       window.clearTimeout(safety);
     };
   }, [reducedMotion]);

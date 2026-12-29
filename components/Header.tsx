@@ -3,9 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV_LINKS } from "@/lib/nav";
+import { useEffect, useRef } from "react";
 
 export default function Header() {
   const pathname = usePathname();
+  const mobileMenuRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    if (mobileMenuRef.current) mobileMenuRef.current.open = false;
+  }, [pathname]);
 
   const isActive = (match: string[]) =>
     match.some((m) => (m === "/" ? pathname === "/" : pathname.startsWith(m)));
@@ -68,7 +74,7 @@ export default function Header() {
             </svg>
           </Link>
 
-          <details className="relative md:hidden">
+          <details ref={mobileMenuRef} className="relative md:hidden">
             <summary
               aria-label="Toggle navigation menu"
               className="flex h-10 w-10 cursor-pointer list-none items-center justify-center text-ivory [&::-webkit-details-marker]:hidden"
@@ -97,6 +103,7 @@ export default function Header() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
+                      onClick={() => mobileMenuRef.current?.removeAttribute("open")}
                       className={`block py-2 text-base font-medium ${
                         isActive(link.match)
                           ? "text-ivory"

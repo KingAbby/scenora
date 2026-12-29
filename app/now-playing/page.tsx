@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import Link from "next/link";
 import MovieGrid from "@/components/MovieGrid";
 import { daysBefore, todayInIndonesia } from "@/lib/region-date";
@@ -25,12 +26,14 @@ export default async function NowPlayingPage({
 }) {
   const params = await searchParams;
   const rawPage = typeof params.page === "string" ? Number(params.page) : 1;
-  const requestedPage = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+  const requestedPage = Number.isSafeInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+  await connection();
   const today = todayInIndonesia();
   const cutoff = daysBefore(today, RECENT_DAYS);
-  const data = await getNowPlaying(requestedPage);
-  const totalPages = Math.max(1, data.total_pages);
+  const firstPage = await getNowPlaying(1);
+  const totalPages = Math.max(1, firstPage.total_pages);
   if (requestedPage > totalPages) redirect(`/now-playing?page=${totalPages}`);
+  const data = requestedPage === 1 ? firstPage : await getNowPlaying(requestedPage);
   const page = data.page;
   const seen = new Set<number>();
   const movies = data.results
@@ -51,8 +54,8 @@ export default async function NowPlayingPage({
     nextPage === 1 ? "/now-playing" : `/now-playing?page=${nextPage}`;
 
   return (
-    <>
-      <section className="mx-auto max-w-[1200px] px-6 pt-16 md:pt-24">
+    <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-6 py-8">
+      <section>
         <p className="text-[12px] font-semibold uppercase tracking-[0.25em] text-antique-brass">
           In Indonesia · last 120 days
         </p>
@@ -65,7 +68,7 @@ export default async function NowPlayingPage({
         </p>
       </section>
 
-      <section className="mx-auto max-w-[1200px] px-6 py-12 md:py-16">
+      <section>
         {movies.length > 0 ? (
           <>
             <p className="mb-6 text-sm font-medium text-muted">
@@ -110,7 +113,7 @@ export default async function NowPlayingPage({
           </p>
         )}
       </section>
-    </>
+    </div>
   );
 }
 

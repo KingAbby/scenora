@@ -12,7 +12,6 @@ export interface ProductionCompany {
   origin_country: string;
 }
 
-// Field inti yang ada di daftar film maupun detail film.
 export interface MovieCore {
   id: number;
   title: string;
@@ -28,13 +27,11 @@ export interface MovieCore {
   adult: boolean;
 }
 
-// Item dalam daftar (trending, popular, discover, search, similar).
 export interface Movie extends MovieCore {
   genre_ids: number[];
   video: boolean;
 }
 
-// Respons berhalaman standar TMDB.
 export interface Paged<T> {
   page: number;
   results: T[];

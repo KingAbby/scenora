@@ -9,17 +9,16 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  // Tampilkan di console saat development; tidak dikirim ke layanan eksternal.
   useEffect(() => {
     console.error(error);
   }, [error]);
 
   return (
-    <section className="mx-auto flex max-w-[1200px] flex-col items-start px-6 py-24 md:py-32">
+    <section className="mx-auto flex max-w-[1200px] flex-col items-start px-6 py-8">
       <p className="text-sm font-medium uppercase tracking-[0.3em] text-muted">
         Error
       </p>
-      <h1 className="mt-4 font-serif text-[30px] text-ivory md:text-[40px]">
+      <h1 className="mt-4 font-serif text-[30px] leading-tight text-ivory md:text-[40px]">
         Something went wrong.
       </h1>
       <p className="mt-4 max-w-prose text-base leading-relaxed text-muted">

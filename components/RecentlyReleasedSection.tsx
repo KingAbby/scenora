@@ -59,28 +59,6 @@ export default async function RecentlyReleasedSection({
   );
 }
 
-export function RecentlyReleasedFallback() {
-  return (
-    <section
-      aria-label="Recently released films loading"
-      className="mx-auto max-w-[1200px] px-6 pb-14 md:pb-24"
-    >
-      <div className="mb-8">
-        <div className="h-3 w-36 animate-pulse rounded bg-surface" />
-        <div className="mt-3 h-9 w-64 animate-pulse rounded bg-surface" />
-      </div>
-      <div className="no-scrollbar flex gap-4 overflow-hidden md:gap-6">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="w-[60vw] shrink-0 sm:w-[240px] md:w-[220px]">
-            <div className="aspect-[2/3] animate-pulse rounded-[6px] bg-surface" />
-            <div className="mt-3 h-4 w-3/4 animate-pulse rounded bg-surface" />
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function uniqueById(movies: Movie[]): Movie[] {
   const seen = new Set<number>();
   return movies.filter((movie) => {

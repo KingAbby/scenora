@@ -1,5 +1,4 @@
-// Featured films dipilih manual — bukan hasil API. Data filmnya tetap diambil
-// lewat getMovieOrNull(id). Catatan singkat untuk tiap slide carousel.
+// Manually curated; details are loaded through getMovieOrNull.
 
 export interface FeaturedFilm {
   id: number;
@@ -8,19 +7,23 @@ export interface FeaturedFilm {
 
 export const FEATURED_FILMS: FeaturedFilm[] = [
   {
-    id: 843,
-    note: "Two neighbours imagine a love they never say aloud. Wong Kar-wai's masterpiece of longing and rain.",
+    id: 157336,
+    note: "A father crosses a galaxy to keep a promise. Nolan's cosmic epic of time, gravity, and love.",
   },
   {
-    id: 976893,
-    note: "A Tokyo toilet cleaner finds joy in small routines. Wim Wenders' quiet hymn to everyday life.",
+    id: 155,
+    note: "A city, a clown, a choice. The crime saga that redefined the blockbuster.",
   },
   {
-    id: 666277,
-    note: "Childhood friends reunite years later and wonder what they left behind. Celine Song's tender debut.",
+    id: 496243,
+    note: "Two families, one house, a plan that unravels. Bong Joon-ho's Oscar-winning thriller.",
   },
   {
-    id: 758866,
-    note: "A theatre director stages Uncle Vanya while grieving his wife. Hamaguchi's patient, moving epic.",
+    id: 129,
+    note: "A girl lost in a world of spirits. Miyazaki's hand-drawn masterpiece.",
+  },
+  {
+    id: 76341,
+    note: "A two-hour chase across the wasteland. George Miller's kinetic action milestone.",
   },
 ];

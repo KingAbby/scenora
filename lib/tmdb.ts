@@ -37,7 +37,7 @@ async function tmdbFetch<T>(
     if (value !== undefined) url.searchParams.set(key, String(value));
   }
 
-  // Status 429 (rate limit): coba lagi sekali dengan jeda singkat.
+  // Retry rate limits with a short backoff.
   const res = await fetchWithRetry(url);
   if (!res.ok) {
     throw new TmdbError(
@@ -62,23 +62,13 @@ async function fetchWithRetry(url: URL, attempt = 0): Promise<Response> {
   return res;
 }
 
-// --- Daftar film -----------------------------------------------------------
-
-// Trending & popular: revalidate 1 jam.
 export async function getTrending(): Promise<Paged<Movie>> {
   "use cache";
   cacheLife("hours");
   return tmdbFetch<Paged<Movie>>("/trending/movie/week");
 }
 
-export async function getPopular(): Promise<Paged<Movie>> {
-  "use cache";
-  cacheLife("hours");
-  return tmdbFetch<Paged<Movie>>("/movie/popular");
-}
-
-// Currently in cinemas: region ID, 1 hour cache. Upstream may include future
-// release dates, so recent-release sections filter against Jakarta-local today.
+// TMDB may include future releases; callers filter using Jakarta-local today.
 export async function getNowPlaying(page = 1): Promise<Paged<Movie>> {
   "use cache";
   cacheLife("hours");
@@ -88,7 +78,6 @@ export async function getNowPlaying(page = 1): Promise<Paged<Movie>> {
   });
 }
 
-// Daftar genre: revalidate 7 hari (jarang berubah).
 export async function getGenres(): Promise<Genre[]> {
   "use cache";
   cacheLife("weeks");
@@ -96,7 +85,6 @@ export async function getGenres(): Promise<Genre[]> {
   return data.genres;
 }
 
-// Discover (mood, hidden gems, halaman genre).
 export async function discoverMovies(
   params: Record<string, string | number | undefined>,
 ): Promise<Paged<Movie>> {
@@ -105,7 +93,6 @@ export async function discoverMovies(
   return tmdbFetch<Paged<Movie>>("/discover/movie", params);
 }
 
-// Search.
 export async function searchMovies(
   query: string,
   page = 1,
@@ -115,9 +102,6 @@ export async function searchMovies(
   return tmdbFetch<Paged<Movie>>("/search/movie", { query, page });
 }
 
-// --- Detail film -----------------------------------------------------------
-
-// Detail + credits, videos, similar, watch providers: revalidate 1 hari.
 // getMovieOrNull mengembalikan null bila film tidak ada (404), supaya halaman
 // bisa memanggil notFound() alih-alih melempar (error di dalam "use cache"
 // membuat client hydrate ke error.tsx, bukan not-found.tsx).
@@ -135,10 +119,4 @@ export async function getMovieOrNull(
     if (e instanceof TmdbError && e.status === 404) return null;
     throw e;
   }
-}
-
-export async function getMovie(id: number | string): Promise<MovieDetail> {
-  const movie = await getMovieOrNull(id);
-  if (!movie) throw new TmdbError(404, `Movie not found: ${id}`);
-  return movie;
 }

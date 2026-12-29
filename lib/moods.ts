@@ -1,8 +1,5 @@
-// Suasana (mood) untuk "Discover by Mood" di beranda dan halaman /mood/[slug].
-// Filter di bawah adalah titik awal (lihat PAGES.md) — cek hasilnya, lalu sesuaikan.
-// Koma = AND, garis tegak (|) = OR.
-// Genre: 18 Drama, 10749 Romance, 9648 Mystery, 10751 Family,
-//        28 Action, 27 Horror, 53 Thriller.
+// TMDB genre IDs: 18 Drama, 10749 Romance, 9648 Mystery, 10751 Family, 28 Action, 27 Horror, 53 Thriller.
+// Filter syntax: commas are AND; | is OR.
 
 export interface Mood {
   slug: string;

@@ -15,7 +15,7 @@ export default function MovieCard({
 
   return (
     <Link href={`/movie/${movie.id}`} className={`group block ${className ?? ""}`}>
-      {/* Media wrapper: overflow-hidden + clip zoom, posisi card tidak bergeser. */}
+      {/* Clip the zoom effect so it does not shift the card layout. */}
       <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[6px] bg-surface">
         <PosterImage
           src={poster}

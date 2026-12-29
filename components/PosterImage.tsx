@@ -3,8 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 
-// Poster dengan fallback branded SCENORA: bila tidak ada path ATAU gambar
-// gagal dimuat, tampilkan monogram + judul, bukan lubang kosong.
+// Show a branded fallback when a poster is missing or fails to load.
 export default function PosterImage({
   src,
   alt,
