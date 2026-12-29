@@ -5,7 +5,6 @@ import { searchMovies } from "@/lib/tmdb";
 
 export const metadata: Metadata = { title: "Search — SCENORA" };
 
-// Halaman search sepenuhnya dinamis (query dan halaman dari URL).
 export const instant = false;
 
 export default async function SearchPage({
@@ -30,8 +29,8 @@ export default async function SearchPage({
     `/search?q=${encodeURIComponent(q)}&page=${p}`;
 
   return (
-    <section className="mx-auto max-w-[1200px] px-6 py-16 md:py-24">
-      <h1 className="font-serif text-[30px] text-ivory md:text-[40px]">
+    <section className="mx-auto max-w-[1200px] px-6 py-8">
+      <h1 className="font-serif text-[30px] leading-tight text-ivory md:text-[40px]">
         Search
       </h1>
 
@@ -47,11 +46,11 @@ export default async function SearchPage({
           defaultValue={q}
           placeholder="Search for a film…"
           autoComplete="off"
-          className="w-full rounded-[10px] border border-sage bg-elevated px-4 py-3 text-base text-ivory placeholder:text-muted"
+          className="w-full rounded-[10px] border border-antique-brass bg-elevated px-4 py-3 text-base text-ivory placeholder:text-muted"
         />
         <button
           type="submit"
-          className="shrink-0 rounded-full bg-terracotta px-6 py-3 text-sm font-semibold text-ink transition-opacity hover:opacity-90"
+          className="shrink-0 rounded-full bg-dusty-rose px-6 py-3 text-sm font-semibold text-ink transition-opacity hover:opacity-90 cursor-pointer"
         >
           Search
         </button>

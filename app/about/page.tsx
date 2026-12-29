@@ -4,8 +4,8 @@ export const metadata: Metadata = { title: "About — SCENORA" };
 
 export default function AboutPage() {
   return (
-    <section className="mx-auto max-w-[1200px] px-6 py-16 md:py-24">
-      <h1 className="font-serif text-[30px] text-ivory md:text-[40px]">
+    <section className="mx-auto max-w-[1200px] px-6 py-8">
+      <h1 className="font-serif text-[30px] leading-tight text-ivory md:text-[40px]">
         About
       </h1>
 
@@ -50,7 +50,7 @@ export default function AboutPage() {
               href="https://www.justwatch.com/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-ivory underline decoration-sage underline-offset-4 transition-colors hover:text-muted"
+              className="text-ivory underline decoration-antique-brass underline-offset-4 transition-colors hover:text-muted"
             >
               JustWatch
             </a>

@@ -13,7 +13,6 @@ const SORTS = [
 
 type SortKey = (typeof SORTS)[number]["key"];
 
-// Halaman genre sepenuhnya dinamis (id + pilihan sort dari query).
 export const instant = false;
 
 export async function generateMetadata({
@@ -48,28 +47,24 @@ export default async function GenrePage({
   });
 
   return (
-    <>
-      <section className="mx-auto max-w-[1200px] px-6 pt-16 md:pt-24">
-        <h1 className="font-serif text-[30px] text-ivory md:text-[40px]">
+    <div className="flex flex-col gap-8 mx-auto max-w-[1200px] px-6 py-8">
+      <section>
+        <h1 className="font-serif text-[30px] leading-tight text-ivory md:text-[40px]">
           {genre.name}
         </h1>
-        <nav
-          className="mt-6 flex flex-wrap gap-6"
-          aria-label="Sort by"
-        >
+        <nav className="mt-4 flex flex-wrap gap-6" aria-label="Sort by">
           {SORTS.map((s) => {
             const active = s.key === sortKey;
             return (
               <Link
                 key={s.key}
                 href={`/genres/${genre.id}${active ? "" : `?sort=${s.key}`}`}
-                className={`relative text-sm font-medium transition-colors ${
-                  active ? "text-ivory" : "text-muted hover:text-ivory"
-                }`}
+                className={`relative text-sm font-medium transition-colors ${active ? "text-ivory" : "text-muted hover:text-ivory"
+                  }`}
               >
                 {s.label}
                 {active && (
-                  <span className="absolute inset-x-0 -bottom-1.5 h-px bg-terracotta" />
+                  <span className="absolute inset-x-0 -bottom-1.5 h-px bg-dusty-rose" />
                 )}
               </Link>
             );
@@ -77,7 +72,7 @@ export default async function GenrePage({
         </nav>
       </section>
 
-      <section className="mx-auto max-w-[1200px] px-6 py-14 md:py-24">
+      <section>
         {results.length > 0 ? (
           <MovieGrid movies={results} />
         ) : (
@@ -86,6 +81,6 @@ export default async function GenrePage({
           </p>
         )}
       </section>
-    </>
+    </div>
   );
 }
