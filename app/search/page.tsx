@@ -40,7 +40,11 @@ export default async function SearchPage({
         role="search"
         className="mt-6 flex max-w-xl gap-3"
       >
+        <label className="sr-only" htmlFor="film-search">
+          Search for a film
+        </label>
         <input
+          id="film-search"
           type="search"
           name="q"
           defaultValue={q}

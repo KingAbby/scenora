@@ -69,48 +69,46 @@ export default async function NowPlayingPage({
       </section>
 
       <section>
+        <p className="mb-6 text-sm font-medium text-muted">
+          {movies.length} films on this page · Page {page} of {totalPages}
+        </p>
         {movies.length > 0 ? (
-          <>
-            <p className="mb-6 text-sm font-medium text-muted">
-              {movies.length} films on this page · Page {page} of {totalPages}
-            </p>
-            <MovieGrid movies={movies} />
-            {totalPages > 1 && (
-              <nav
-                className="mt-12 flex items-center justify-center gap-6"
-                aria-label="Recently released pagination"
-              >
-                {page > 1 ? (
-                  <Link
-                    href={pageHref(page - 1)}
-                    className="text-sm font-medium text-ivory transition-colors hover:text-muted"
-                  >
-                    ← Previous
-                  </Link>
-                ) : (
-                  <span className="text-sm font-medium text-muted" aria-hidden>
-                    ← Previous
-                  </span>
-                )}
-                {page < totalPages ? (
-                  <Link
-                    href={pageHref(page + 1)}
-                    className="text-sm font-medium text-ivory transition-colors hover:text-muted"
-                  >
-                    Next →
-                  </Link>
-                ) : (
-                  <span className="text-sm font-medium text-muted" aria-hidden>
-                    Next →
-                  </span>
-                )}
-              </nav>
-            )}
-          </>
+          <MovieGrid movies={movies} />
         ) : (
           <p className="font-serif text-2xl text-muted">
-            No recent releases are listed in Indonesian cinemas right now.
+            No recent releases are listed on this page.
           </p>
+        )}
+        {totalPages > 1 && (
+          <nav
+            className="mt-12 flex items-center justify-center gap-6"
+            aria-label="Recently released pagination"
+          >
+            {page > 1 ? (
+              <Link
+                href={pageHref(page - 1)}
+                className="text-sm font-medium text-ivory transition-colors hover:text-muted"
+              >
+                ← Previous
+              </Link>
+            ) : (
+              <span className="text-sm font-medium text-muted" aria-hidden>
+                ← Previous
+              </span>
+            )}
+            {page < totalPages ? (
+              <Link
+                href={pageHref(page + 1)}
+                className="text-sm font-medium text-ivory transition-colors hover:text-muted"
+              >
+                Next →
+              </Link>
+            ) : (
+              <span className="text-sm font-medium text-muted" aria-hidden>
+                Next →
+              </span>
+            )}
+          </nav>
         )}
       </section>
     </div>
