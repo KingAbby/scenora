@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV_LINKS } from "@/lib/nav";
@@ -21,8 +22,16 @@ export default function Header() {
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-6">
         <Link
           href="/"
-          className="font-serif text-2xl tracking-tight text-ivory transition-opacity hover:opacity-80"
+          className="inline-flex items-center gap-2 font-serif text-2xl tracking-tight text-ivory transition-opacity hover:opacity-80"
         >
+          <Image
+            src="/scenora_logo.webp"
+            alt=""
+            width={36}
+            height={36}
+            priority
+            className="h-9 w-9 shrink-0"
+          />
           scenora
         </Link>
 

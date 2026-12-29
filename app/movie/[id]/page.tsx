@@ -14,7 +14,7 @@ import { getMovieOrNull } from "@/lib/tmdb";
 import type { Video, WatchProvider } from "@/types/movie";
 
 // Halaman detail sepenuhnya dinamis (semua data bergantung pada id dari URL),
-// jadi tidak ada static shell yang berguna — render per-request (blocking).
+// jadi tidak ada static shell yang berguna - render per-request (blocking).
 export const instant = false;
 
 const WATCH_REGION = "ID";
@@ -76,7 +76,7 @@ export async function generateMetadata({
 }: PageProps<"/movie/[id]">): Promise<Metadata> {
   const { id } = await params;
   const movie = await getMovieOrNull(id);
-  return { title: movie ? `${movie.title} — SCENORA` : "SCENORA" };
+  return { title: movie ? `${movie.title} - SCENORA` : "SCENORA" };
 }
 
 export default async function MoviePage({

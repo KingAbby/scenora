@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { NAV_LINKS } from "@/lib/nav";
 
@@ -7,11 +8,26 @@ export default function Footer() {
       <div className="mx-auto max-w-[1200px] px-6 py-14">
         <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
           <div className="max-w-sm">
-            <span className="font-serif text-3xl text-ivory">scenora</span>
-            <p className="mt-3 text-sm leading-relaxed text-muted">
-              Stories worth discovering. A quiet place for every kind of
-              cinema.
-            </p>
+            <span className="inline-flex items-center gap-2.5 font-serif text-3xl text-ivory">
+              <Image
+                src="/scenora_logo.webp"
+                alt=""
+                width={40}
+                height={40}
+                className="h-10 w-10 shrink-0"
+              />
+              scenora
+            </span>
+            <span aria-hidden className="mt-3 block h-px w-42 bg-antique-brass" />
+            <div className="mt-3 text-sm leading-relaxed text-muted">
+              <p>
+                Stories worth discovering.
+              </p>
+              <p>
+                A quiet place for every kind of
+                cinema.
+              </p>
+            </div>
           </div>
 
           <nav aria-label="Footer">

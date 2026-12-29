@@ -19,7 +19,7 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "SCENORA — Film Discovery · Your Personal Cinema",
+  title: "SCENORA - Film Discovery · Your Personal Cinema",
   description: "Stories worth discovering. A place for every kind of cinema.",
 };
 

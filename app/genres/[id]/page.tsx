@@ -21,7 +21,7 @@ export async function generateMetadata({
   const { id } = await params;
   const genres = await getGenres();
   const genre = genres.find((g) => g.id === Number(id));
-  return { title: genre ? `${genre.name} — SCENORA` : "Genre — SCENORA" };
+  return { title: genre ? `${genre.name} - SCENORA` : "Genre - SCENORA" };
 }
 
 export default async function GenrePage({

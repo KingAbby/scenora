@@ -9,7 +9,7 @@ import { getNowPlaying } from "@/lib/tmdb";
 const RECENT_DAYS = 120;
 
 export const metadata: Metadata = {
-  title: "Recently Released in Indonesia — SCENORA",
+  title: "Recently Released in Indonesia - SCENORA",
   description:
     "Films released in the last 120 days and listed as playing in Indonesian cinemas.",
 };

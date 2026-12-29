@@ -23,7 +23,7 @@ export default function Error({
       </h1>
       <p className="mt-4 max-w-prose text-base leading-relaxed text-muted">
         We couldn&apos;t load that right now. The film data service may be
-        having a moment — try again in a bit.
+        having a moment - try again in a bit.
       </p>
       <button
         type="button"

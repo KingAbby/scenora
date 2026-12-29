@@ -10,7 +10,7 @@ export default function NotFound() {
         This page doesn&apos;t exist.
       </h1>
       <p className="mt-4 max-w-prose text-base leading-relaxed text-muted">
-        The film you&apos;re looking for may have moved — or never made it to
+        The film you&apos;re looking for may have moved - or never made it to
         the screen.
       </p>
       <Link

@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getGenres } from "@/lib/tmdb";
 
-export const metadata: Metadata = { title: "Genres — SCENORA" };
+export const metadata: Metadata = { title: "Genres - SCENORA" };
 
 export default async function GenresPage() {
   const genres = await getGenres();

@@ -27,7 +27,7 @@ export const MOODS: Mood[] = [
     slug: "quiet-evening",
     sentence: "For a quiet evening.",
     description:
-      "Gentle, warm, unhurried. Nothing explodes — these are films to sink into.",
+      "Gentle, warm, unhurried. Nothing explodes - these are films to sink into.",
     discover: {
       with_genres: "18|10751",
       without_genres: "28,27,53",
@@ -38,7 +38,7 @@ export const MOODS: Mood[] = [
     slug: "stays-with-you",
     sentence: "Stories that stay with you.",
     description:
-      "The ones you're still turning over days later — deeply loved dramas, measured by time.",
+      "The ones you're still turning over days later - deeply loved dramas, measured by time.",
     discover: {
       with_genres: "18",
       "vote_average.gte": 7.5,

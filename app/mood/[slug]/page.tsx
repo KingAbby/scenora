@@ -12,7 +12,7 @@ export async function generateMetadata({
 }: PageProps<"/mood/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const mood = MOODS.find((m) => m.slug === slug);
-  return { title: mood ? `${mood.sentence} — SCENORA` : "Mood — SCENORA" };
+  return { title: mood ? `${mood.sentence} - SCENORA` : "Mood - SCENORA" };
 }
 
 export default async function MoodPage({

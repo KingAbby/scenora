@@ -28,7 +28,7 @@ export default function TrailerButton({
             <iframe
               ref={iframeRef}
               src={`https://www.youtube-nocookie.com/embed/${videoKey}?autoplay=1`}
-              title={`${title} — trailer`}
+              title={`${title} - trailer`}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
               className="h-full w-full border-0"

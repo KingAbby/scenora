@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import MovieGrid from "@/components/MovieGrid";
 import { searchMovies } from "@/lib/tmdb";
 
-export const metadata: Metadata = { title: "Search — SCENORA" };
+export const metadata: Metadata = { title: "Search - SCENORA" };
 
 export const instant = false;
 

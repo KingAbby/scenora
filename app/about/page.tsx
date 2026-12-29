@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "About — SCENORA" };
+export const metadata: Metadata = { title: "About - SCENORA" };
 
 export default function AboutPage() {
   return (
@@ -11,7 +11,7 @@ export default function AboutPage() {
 
       <div className="mt-8 max-w-prose space-y-6 text-base leading-relaxed text-ivory/80">
         <p>
-          Scenora is a quiet place for cinema — film discovery built around
+          Scenora is a quiet place for cinema - film discovery built around
           moods instead of feeds. No infinite scroll, no algorithm pushing the
           same blockbusters. Just films worth an evening, arranged by how they
           make you feel.
