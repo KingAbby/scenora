@@ -29,13 +29,22 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${manrope.variable} ${instrumentSerif.variable} antialiased`}
     >
-      <body className="flex min-h-screen flex-col bg-background font-sans text-ivory">
+      <body className="flex min-h-screen flex-col overflow-x-clip bg-background font-sans text-ivory">
         <Suspense fallback={<HeaderFallback />}>
           <Header />
         </Suspense>
         <main className="flex-1">{children}</main>
         <Footer />
         <ScrollTopFix />
+        {/* Cinematic atmosphere over the whole frame: grain + vignette. */}
+        <div
+          aria-hidden="true"
+          className="vignette pointer-events-none fixed inset-0 z-[80]"
+        />
+        <div
+          aria-hidden="true"
+          className="film-grain pointer-events-none fixed inset-0 z-[80]"
+        />
       </body>
     </html>
   );

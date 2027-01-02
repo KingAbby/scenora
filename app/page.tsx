@@ -42,7 +42,7 @@ function SectionHeader({
           {eyebrow}
         </p>
       )}
-      <h2 className="mt-2 font-serif text-[30px] leading-tight text-ivory md:text-[40px]">
+      <h2 className="mt-2 font-serif text-[30px] leading-tight tracking-[-0.02em] text-ivory md:text-[40px]">
         {title}
       </h2>
     </div>
@@ -130,19 +130,25 @@ export default async function Home() {
       >
         <div className="grid items-center gap-8 md:grid-cols-[0.9fr_1.1fr] md:gap-12">
           <div>
-            <p className="text-[12px] font-semibold uppercase tracking-[0.3em] text-antique-brass">
+            <p className="motion-safe:animate-[rise-in_0.6s_ease-out_both] text-[12px] font-semibold uppercase tracking-[0.3em] text-antique-brass">
               A world of cinema
             </p>
-            <h1
-              id="home-hero-title"
-              className="mt-4 font-serif text-[clamp(2.75rem,5vw,4rem)] leading-[1.02] text-ivory"
-            >
-              Stories worth discovering.
-            </h1>
-            <p className="mt-5 max-w-md text-base leading-relaxed text-muted">
+            <div className="relative mt-4">
+              <span
+                aria-hidden
+                className="aura pointer-events-none absolute inset-0"
+              />
+              <h1
+                id="home-hero-title"
+                className="light-sweep motion-safe:animate-[rise-in_0.6s_ease-out_60ms_both] relative font-serif text-[clamp(3rem,6.5vw,5rem)] leading-[0.98] tracking-[-0.03em]"
+              >
+                Stories worth discovering.
+              </h1>
+            </div>
+            <p className="motion-safe:animate-[rise-in_0.6s_ease-out_140ms_both] mt-5 max-w-md text-base leading-relaxed text-muted">
               Find films that stay with you, long after the credits roll.
             </p>
-            <div className="mt-7">
+            <div className="motion-safe:animate-[rise-in_0.6s_ease-out_220ms_both] mt-7">
               <SmoothAnchor
                 href="#moods"
                 className="inline-flex items-center gap-2 rounded-full bg-dusty-rose px-7 py-3.5 text-sm font-semibold text-ink transition-[opacity,transform] hover:opacity-90 active:scale-[0.98]"
@@ -156,7 +162,7 @@ export default async function Home() {
           <Link
             href={`/movie/${featured[0]?.id ?? FEATURED_FILMS[0].id}`}
             aria-label={`View ${heroTitle} details`}
-            className="group relative block aspect-[16/10] overflow-hidden rounded-[12px] bg-surface shadow-xl shadow-ink/30"
+            className="motion-safe:animate-[rise-in_0.7s_ease-out_80ms_both] group relative block aspect-[16/10] overflow-hidden rounded-[12px] bg-surface shadow-xl shadow-ink/30"
           >
             <PosterImage
               src={heroBackdrop}

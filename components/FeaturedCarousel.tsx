@@ -151,7 +151,7 @@ export default function FeaturedCarousel({
                 fill
                 priority={i === 0}
                 sizes="100vw"
-                className="object-cover"
+                className={`object-cover ${i === activeIndex ? "kenburns" : ""}`}
                 fallback={<div className="absolute inset-0 bg-surface" />}
               />
             ) : (
@@ -164,7 +164,7 @@ export default function FeaturedCarousel({
                 <span className="h-px w-6 bg-antique-brass" aria-hidden />
                 Featured
               </p>
-              <h2 className="mt-3 font-serif text-3xl leading-tight text-ivory md:text-5xl">
+              <h2 className="mt-3 font-serif text-3xl leading-tight tracking-[-0.02em] text-ivory md:text-5xl">
                 {slide.title}
               </h2>
               {slide.year && (
