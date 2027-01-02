@@ -140,7 +140,7 @@ export default async function Home() {
               />
               <h1
                 id="home-hero-title"
-                className="light-sweep motion-safe:animate-[rise-in_0.6s_ease-out_60ms_both] relative font-serif text-[clamp(3rem,6.5vw,5rem)] leading-[0.98] tracking-[-0.03em]"
+                className="light-sweep motion-safe:animate-[rise-in_0.6s_ease-out_60ms_both] relative font-serif text-[clamp(3rem,6.5vw,5rem)] leading-[0.98] tracking-[-0.03em] pb-[0.12em]"
               >
                 Stories worth discovering.
               </h1>
